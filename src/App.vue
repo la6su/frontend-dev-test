@@ -13,8 +13,8 @@
     <div class="table-header">
       <div class="col-labels">Метки</div>
       <div class="col-type">Тип записи</div>
-      <div class="col-login">Логин</div>
-      <div class="col-password">Пароль</div>
+      <div class="col-login">Логин <span class="required">*</span></div>
+      <div class="col-password">Пароль <span class="required">*</span></div>
       <div class="col-actions"></div>
     </div>
 
@@ -49,23 +49,27 @@
 
         <!-- Логин -->
         <div class="col-login">
-          <input
-              v-model="acc.login"
-              type="text"
-              placeholder="Значение"
-              :class="{ 'error': acc.validation.login }"
-              @blur="handleBlur(index, 'login')"
-              maxlength="100"
-          />
+          <div class="input-wrapper">
+            <input
+                v-model="acc.login"
+                type="text"
+                placeholder="Введите логин"
+                :class="{ 'error': acc.validation.login }"
+                @blur="handleBlur(index, 'login')"
+                maxlength="100"
+            />
+            <span v-if="acc.validation.login" class="error-msg">
+              Поле обязательно
+            </span>
+          </div>
         </div>
-
         <!-- Пароль (только для Локальной) -->
         <div class="col-password">
           <div v-if="acc.type === 'Локальная'" class="password-wrapper">
             <input
                 :type="acc.showPassword ? 'text' : 'password'"
                 v-model="acc.password"
-                placeholder="••••••"
+                placeholder="Введите пароль"
                 :class="{ 'error': acc.validation.password }"
                 @blur="handleBlur(index, 'password')"
                 maxlength="100"
@@ -73,6 +77,10 @@
             <button class="btn-eye" @click="acc.showPassword = !acc.showPassword">
               {{ acc.showPassword ? '🙈' : '👁️' }}
             </button>
+
+            <span v-if="acc.validation.password" class="error-msg">
+              Поле обязательно
+            </span>
           </div>
         </div>
 
@@ -165,11 +173,20 @@ const validateField = (acc: LocalAccount, field: 'labels' | 'login' | 'password'
 // сохранение и валидация
 const handleBlur = (index: number, field: 'labels' | 'login' | 'password') => {
   const acc = localAccounts.value[index];
+
+
   const isValid = validateField(acc, field);
 
-  if (isValid) {
-    saveToStore(index);
+
+  // Если поле не валидно - мы НЕ сохраняем его в Store.
+  // Пользователь видит ошибку, данные остаются только в локальном стейте (в инпуте),
+  // но в "базу" (Pinia/LocalStorage) не попадают.
+  if (!isValid) {
+    return;
   }
+
+  // Если все ок - сохраняем
+  saveToStore(index);
 };
 
 // Обработчик смены типа записи
@@ -208,9 +225,9 @@ const saveToStore = (index: number) => {
 </script>
 
 <style scoped>
-/* Убираем font-family, так как он теперь наследуется из body в base.css */
+
 .container {
-  max-width: 1000px; /* Немного шире для удобства */
+  max-width: 1000px;
   margin: 0 auto;
   padding: 40px 20px;
 }
@@ -225,7 +242,7 @@ const saveToStore = (index: number) => {
 .header h1 {
   font-weight: 600;
   font-size: 24px;
-  color: var(--color-heading); /* Используем переменную темы */
+  color: var(--color-heading);
 }
 
 .btn-add {
@@ -249,7 +266,7 @@ const saveToStore = (index: number) => {
 }
 
 .info-box {
-  background-color: var(--color-background-soft); /* Адаптивный фон */
+  background-color: var(--color-background-soft);
   color: var(--color-text);
   padding: 15px;
   border-radius: 6px;
@@ -268,7 +285,7 @@ const saveToStore = (index: number) => {
   width: 24px;
   height: 24px;
   text-align: center;
-  line-height: 22px; /* Выравнивание по центру */
+  line-height: 22px;
   flex-shrink: 0;
 }
 
@@ -281,7 +298,7 @@ const saveToStore = (index: number) => {
 
 .table-header {
   color: var(--color-text);
-  opacity: 0.6; /* Делаем текст заголовков чуть тусклее */
+  opacity: 0.6;
   margin-bottom: 10px;
   font-size: 13px;
 }
@@ -292,16 +309,32 @@ const saveToStore = (index: number) => {
 
 input, select {
   width: 100%;
-  padding: 8px 12px;
+  height: 38px;
+  padding: 6px 12px;
   background-color: var(--color-background);
   border: 1px solid var(--color-border);
   color: var(--color-text);
-  border-radius: 6px; /* Чуть больше скругление */
+  border-radius: 6px;
   box-sizing: border-box;
   font-size: 14px;
   transition: border-color 0.2s;
 }
 
+select {
+  appearance: none; /* Убираем стандартную стрелку браузера */
+  -webkit-appearance: none;
+
+  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 16px;
+  padding-right: 35px;
+}
+
+
+select:hover {
+  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23555' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+}
 input:focus, select:focus {
   outline: none;
   border-color: hsla(160, 100%, 37%, 1); /* Зеленый цвет Vue для фокуса, можно заменить */
@@ -309,7 +342,7 @@ input:focus, select:focus {
 
 /* Красная обводка при ошибке */
 input.error {
-  border-color: #e04f44; /* Яркий красный для ошибок */
+  border-color: #e04f44;
 }
 
 .password-wrapper {
@@ -339,7 +372,7 @@ input.error {
   border: none;
   cursor: pointer;
   font-size: 18px;
-  margin-top: 6px;
+  margin-top: 5px;
   color: var(--color-text);
   opacity: 0.5;
   transition: opacity 0.2s;
@@ -348,5 +381,34 @@ input.error {
 .btn-delete:hover {
   opacity: 1;
   color: #e04f44; /* Красный при наведении */
+}
+
+.required {
+  color: #e04f44;
+  margin-left: 4px;
+}
+
+/* Обертка для инпута, чтобы сообщение об ошибке лежало ровно под ним */
+.input-wrapper, .password-wrapper {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+/* Текст ошибки */
+.error-msg {
+  color: #e04f44;
+  font-size: 11px;
+  margin-top: 4px;
+  margin-left: 2px;
+  position: absolute; /* Чтобы не сдвигать верстку, текст повиснет "над" следующим элементом или фоном */
+  top: 100%;
+  left: 0;
+  white-space: nowrap;
+}
+
+/* Изменим отступ снизу у строк, чтобы было место для сообщения об ошибке */
+.account-row {
+  margin-bottom: 25px; /* Увеличили с 10px до 25px */
 }
 </style>

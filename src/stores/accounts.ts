@@ -14,9 +14,27 @@ export const useAccountsStore = defineStore('accounts', () => {
         }
     };
 
-    // Сохранение при изменениях
+    // Сохранение при изменениях (с фильтрацией пустых)
     watch(accounts, (state) => {
-        localStorage.setItem('accounts', JSON.stringify(state));
+        // Фильтруем записи перед сохранением в LocalStorage
+        const validAccountsToSave = state.filter(acc => {
+            // 1. Логин обязателен
+            const hasLogin = acc.login.trim().length > 0;
+
+            // 2. Если тип "Локальная", пароль обязателен
+            // (для LDAP пароль не нужен)
+            const isLocalAuth = acc.type === 'Локальная';
+            const hasPassword = acc.password && acc.password.trim().length > 0;
+
+            if (isLocalAuth) {
+                return hasLogin && hasPassword;
+            }
+
+            // Для LDAP достаточно логина
+            return hasLogin;
+        });
+
+        localStorage.setItem('accounts', JSON.stringify(validAccountsToSave));
     }, { deep: true });
 
     const addAccount = () => {
