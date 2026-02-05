@@ -98,7 +98,7 @@
 <script setup lang="ts">
 import { onMounted, ref, watch } from 'vue';
 import { useAccountsStore } from './stores/accounts';
-import type { Account } from './types';
+import type { Account, LabelObject } from './types';
 
 const store = useAccountsStore();
 
@@ -119,10 +119,11 @@ const localAccounts = ref<LocalAccount[]>([]);
 
 // Функция синхронизации Store -> Local State
 const syncFromStore = () => {
-  localAccounts.value = store.accounts.map(acc => ({
+
+  localAccounts.value = store.accounts.map((acc: Account) => ({
     ...acc,
-    // Преобразуем массив объектов обратно в строку для инпута
-    labelsString: acc.labels.map(l => l.text).join('; '),
+    // Явно указываем (l: LabelObject)
+    labelsString: acc.labels.map((l: LabelObject) => l.text).join('; '),
     password: acc.password || '',
     showPassword: false,
     validation: {
@@ -203,25 +204,24 @@ const handleTypeChange = (index: number) => {
 const saveToStore = (index: number) => {
   const localAcc = localAccounts.value[index];
 
-  // Преобразование строки меток в массив объектов: "a; b" -> [{text: "a"}, {text: "b"}]
-
   const labelsArray = localAcc.labelsString
       .split(';')
-      .map(s => s.trim())
-      .filter(s => s.length > 0)
-      .map(text => ({ text }));
+      // Добавляем явную типизацию аргументов (s: string) и (text: string)
+      .map((s: string) => s.trim())
+      .filter((s: string) => s.length > 0)
+      .map((text: string) => ({ text }));
 
   const accountToSave: Account = {
     id: localAcc.id,
     labels: labelsArray,
     type: localAcc.type,
     login: localAcc.login,
-    // Если LDAP, пароль null. Если Локальная - берем введенное значение.
     password: localAcc.type === 'LDAP' ? null : localAcc.password
   };
 
   store.updateAccount(accountToSave);
 };
+
 </script>
 
 <style scoped>
