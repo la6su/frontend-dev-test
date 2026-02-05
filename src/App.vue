@@ -351,16 +351,27 @@ input.error {
 
 .btn-eye {
   position: absolute;
-  right: 8px;
-  top: 50%;
-  transform: translateY(-50%);
+  top: 1px;
+  right: 1px;
+  width: 40px;
+  height: 36px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
   background: none;
   border: none;
   cursor: pointer;
   color: var(--color-text);
   opacity: 0.5;
-  padding: 0;
-  display: flex;
+  border-radius: 0 6px 6px 0;
+  z-index: 2;
+}
+
+/* Добавляем паддинг инпуту пароля, чтобы текст не наезжал на глаз */
+.password-wrapper input {
+  padding-right: 40px;
 }
 
 .btn-eye:hover {
@@ -411,4 +422,72 @@ input.error {
 .account-row {
   margin-bottom: 25px; /* Увеличили с 10px до 25px */
 }
+
+/* --- АДАПТИВНОСТЬ --- */
+
+@media (max-width: 768px) {
+  /* Скрываем заголовки таблицы, они не нужны в карточном виде */
+  .table-header {
+    display: none;
+  }
+
+  /* Строка превращается в карточку */
+  .account-row {
+    display: flex; /* Или grid c 1 колонкой */
+    flex-direction: column;
+    gap: 15px;
+
+    border: 1px solid var(--color-border);
+    background-color: var(--color-background-soft);
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    position: relative;
+  }
+
+
+  .col-actions {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    margin: 0;
+  }
+
+  .btn-delete {
+    font-size: 20px;
+    padding: 10px; /* Увеличим область клика пальцем */
+  }
+
+  /* Добавляем подписи к полям, так как шапки нет */
+  /* Используем ::before, чтобы не менять HTML */
+
+  .col-labels::before { content: "Метки"; }
+  .col-type::before { content: "Тип записи"; }
+  .col-login::before { content: "Логин"; }
+  .col-password::before { content: "Пароль"; }
+
+  .col-labels::before,
+  .col-type::before,
+  .col-login::before,
+  .col-password::before {
+    display: block;
+    font-size: 12px;
+    color: var(--color-text);
+    opacity: 0.7;
+    margin-bottom: 4px;
+    font-weight: 600;
+  }
+
+
+  .error-msg {
+    position: relative;
+    top: 0;
+    margin-bottom: 5px;
+  }
+
+  .input-wrapper, .password-wrapper {
+    margin-bottom: 0;
+  }
+}
+
 </style>
